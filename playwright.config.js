@@ -32,6 +32,9 @@ module.exports = defineConfig({
     screenshot: 'only-on-failure',
     video: 'retain-on-failure',
     trace: 'on-first-retry',
+    launchOptions: {
+    args: ['--disable-http2'],
+  },
   },
   projects: [
     {
