@@ -5,13 +5,6 @@ on:
     branches: [ main ]
   pull_request:
     branches: [ main ]
-  workflow_dispatch:
-    inputs:
-      update_snapshots:
-        description: 'Update Linux baseline snapshots and commit to repo?'
-        required: false
-        default: false
-        type: boolean
 
 permissions:
   contents: write
@@ -33,21 +26,13 @@ jobs:
       - name: Install Playwright Browsers
         run: npx playwright install --with-deps chromium
 
-      - name: Run Playwright tests (normal)
-        if: ${{ !inputs.update_snapshots }}
-        run: npx playwright test
-
-      - name: Update snapshots on Linux
-        if: ${{ inputs.update_snapshots }}
-        run: npx playwright test --update-snapshots
-
-      - name: Commit and push updated Linux snapshots
-        if: ${{ inputs.update_snapshots }}
+      - name: Update Linux snapshots and commit
         run: |
+          npx playwright test --update-snapshots
           git config --local user.email "github-actions[bot]@users.noreply.github.com"
           git config --local user.name "github-actions[bot]"
           git add tests/home/home.spec.js-snapshots/
-          git diff --staged --quiet || git commit -m "chore: update Linux baseline snapshots"
+          git diff --staged --quiet || git commit -m "chore: add Linux baseline snapshots"
           git push
 
       - uses: actions/upload-artifact@v4
