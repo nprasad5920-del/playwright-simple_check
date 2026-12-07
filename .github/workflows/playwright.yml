@@ -1,31 +1,58 @@
 name: Playwright Tests
+
 on:
   push:
-    branches: [main]
+    branches: [ main ]
   pull_request:
+    branches: [ main ]
   workflow_dispatch:
+    inputs:
+      update_snapshots:
+        description: 'Update Linux baseline snapshots and commit to repo?'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
 
 jobs:
   test:
+    timeout-minutes: 60
     runs-on: ubuntu-latest
-    timeout-minutes: 30
-    env:
-      BASE_URL: https://humsafarbus.in/
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-          cache: npm
-      - run: npm ci
-      - run: npx playwright install --with-deps chromium
-      - run: npx playwright test
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright Browsers
+        run: npx playwright install --with-deps chromium
+
+      - name: Run Playwright tests (normal)
+        if: ${{ !inputs.update_snapshots }}
+        run: npx playwright test
+
+      - name: Update snapshots on Linux
+        if: ${{ inputs.update_snapshots }}
+        run: npx playwright test --update-snapshots
+
+      - name: Commit and push updated Linux snapshots
+        if: ${{ inputs.update_snapshots }}
+        run: |
+          git config --local user.email "github-actions[bot]@users.noreply.github.com"
+          git config --local user.name "github-actions[bot]"
+          git add tests/home/home.spec.js-snapshots/
+          git diff --staged --quiet || git commit -m "chore: update Linux baseline snapshots"
+          git push
+
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }}
         with:
           name: playwright-report
-          path: |
-            playwright-report/
-            reports/
-            test-results/
-          retention-days: 14
+          path: playwright-report/
+          retention-days: 30
