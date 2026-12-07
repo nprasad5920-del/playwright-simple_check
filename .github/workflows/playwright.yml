@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
-      BASE_URL: https://www.goibibo.com
+      BASE_URL: https://humsafarbus.in/
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
