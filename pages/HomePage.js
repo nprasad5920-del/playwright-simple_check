@@ -1,0 +1,45 @@
+const { BasePage } = require('./BasePage');
+const { expect } = require('@playwright/test');
+
+// ALL locators and actions of the Home (Flights) page live here, nowhere else.
+class HomePage extends BasePage {
+  constructor(page) {
+    super(page);
+
+    // ---------- Locators ----------
+    this.header = page.locator('.topheader');
+    this.logo = this.header.locator('.sitelogo');
+    this.relatedQuestions = page.locator('(//*[text()="Route Related Inquiry"])[1]');
+    this.phoneNumber = page.locator('(//*[text()="9373899995"])[1]');
+    this.paymentIssues = page.locator('(//*[text()="Payment & Cancellation Issue"])[1]');
+    this.paymentNumber = page.locator('(//*[text()="0281 3505333,9228009590"])[1]');
+    this.loginButton = page.locator('//div[@id="myDropdown"]');
+    this.popUpbanner = page.locator('.carousel-inner');
+    this.changingElement = page.locator('#popupCarousel .carousel-item.active img');
+    
+  }
+
+  async verifyChangingElement() {
+    
+const slide = await this.changingElement;
+
+  // 1. पहिला बॅनर
+  await expect(slide).toHaveAttribute('alt', 'humsafar_jodhpur_route');
+  await expect(slide).toHaveScreenshot('humsafar_jodhpur_route.png');
+
+  // 2. दुसरा बॅनर येईपर्यंत वाट पाहा (alt आणि src बदलल्याची खात्री करा)
+  await expect(slide).toHaveAttribute('alt', '10discount');
+  await expect(slide).toHaveAttribute('src', /10discount/i); // src मध्ये वेगळं नाव असेल तर तसं द्या
+  await expect(slide).toHaveScreenshot('10discount.png');
+
+  // 3. तिसरा बॅनर येईपर्यंत वाट पाहा
+  await expect(slide).toHaveAttribute('alt', 'humsafarbuss');
+  await expect(slide).toHaveAttribute('src', /humsafarbuss/i);
+  await expect(slide).toHaveScreenshot('humsafarbuss.png');
+  await this.page.keyboard.press('Escape'); // बॅनर बंद करण्यासाठी Esc की दाबा
+  
+  }
+  
+}
+
+module.exports = { HomePage };
