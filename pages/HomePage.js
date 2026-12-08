@@ -16,10 +16,19 @@ class HomePage extends BasePage {
     this.loginButton = page.locator('//div[@id="myDropdown"]');
     this.popUpbanner = page.locator('.carousel-inner');
     this.changingElement = page.locator('#popupCarousel .carousel-item.active img');
-    
+    this.OnwardJourney = page.getByRole('radio', { name: 'Onward Journey' });
+    this.returnJourney = page.getByRole('radio', { name: 'Return Journey' });
+    this.quickdates = page.locator('.quickdate');
+    this.returnDate = page.locator('#txtToDate');
   }
 
-  async verifyChangingElement() {
+async ifpoupexistCloseIfPresent() {
+    if (await this.changingElement.isVisible({ timeout: 2000 }).catch(() => false)) {
+      await this.page.keyboard.press('Escape');
+    } 
+  }
+
+  async verifyChangingBannerSlides() {
     
 const slide = await this.changingElement;
 
@@ -36,8 +45,14 @@ const slide = await this.changingElement;
   await expect(slide).toHaveAttribute('alt', 'humsafarbuss');
   await expect(slide).toHaveAttribute('src', /humsafarbuss/i);
   await expect(slide).toHaveScreenshot('humsafarbuss.png');
-  await this.page.keyboard.press('Escape'); // बॅनर बंद करण्यासाठी Esc की दाबा
-  
+  await this.page.keyboard.press('Escape');
+  }
+
+  async verifyDefaultJourneySelection() {
+   await expect(this.OnwardJourney).toBeChecked();
+   await expect(this.returnJourney).not.toBeChecked();
+   await  expect(this.quickdates).toBeVisible();
+   await expect(this.returnDate).not.toBeVisible();
   }
   
 }

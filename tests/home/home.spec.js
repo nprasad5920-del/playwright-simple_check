@@ -12,7 +12,7 @@ test.describe('Home page', () => {
   });
 
   test('banner text and images verified', async () => {
-    await homePage.verifyChangingElement();
+    await homePage.verifyChangingBannerSlides();
   });
 
   test('flight search widget is displayed', { tag: '@smoke' }, async () => {
@@ -32,5 +32,10 @@ test.describe('Home page', () => {
 
     await expect(homePage.header).toBeVisible();
     await expect(homePage.header).toHaveScreenshot('home-header.png', { maxDiffPixelRatio: 0.01 });
+  });
+
+  test('verify default journey selection', async () => { // जर पॉपअप असेल तर बंद करा
+    await homePage.ifpoupexistCloseIfPresent();
+    await homePage.verifyDefaultJourneySelection();
   });
 });
