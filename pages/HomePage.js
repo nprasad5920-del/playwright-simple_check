@@ -20,6 +20,16 @@ class HomePage extends BasePage {
     this.returnJourney = page.getByRole('radio', { name: 'Return Journey' });
     this.quickdates = page.locator('.quickdate');
     this.returnDate = page.locator('#txtToDate');
+    this.sourceandDestinations = this.page.locator('.bokinginputwrap .inputdata');
+    this.searchbutton = page.locator('.searchbtn');
+    this.fromCityInput = page.locator('#FromCity');
+     this.listbox = page.locator('#FromCity-listbox');
+    this.options = this.listbox.getByRole('option');
+    this.arrowKeys = page.locator('.cityswapicon');
+    this.yellowBoard = page.getByText('Please Select City', { exact: true });
+    this.destionation = page.locator('#ToCity');
+    this.destinationListbox = page.locator('#ToCity-listbox');
+    this.destinationOptions = this.destinationListbox.getByRole('option');
   }
 
 async ifpoupexistCloseIfPresent() {
@@ -54,7 +64,39 @@ const slide = await this.changingElement;
    await  expect(this.quickdates).toBeVisible();
    await expect(this.returnDate).not.toBeVisible();
   }
+
+  async getListOfAllSourceCities(){
+    
+    const sourceCities =  this.sourceandDestinations.nth(0);
+    await expect(sourceCities).toHaveText('From CityPlease Select From City');
+    await expect(this.searchbutton).toBeEnabled();
+   await this.fromCityInput.click();
+   await expect(this.listbox).toBeVisible();
+   const rawCities = await this.options.allTextContents();
+   console.log('List of all source cities:' + rawCities.length);
+   expect(rawCities).toHaveLength(226);
+   rawCities.forEach((city) => {
+    console.log(city);
+   });
+  }
   
+  async Check_ArrowKeys(){
+    await expect(this.arrowKeys).toBeVisible();
+    await this.arrowKeys.click();
+    await expect(this.yellowBoard).toHaveScreenshot('yellowboard.png', { maxDiffPixelRatio: 0.30 });
+    await expect(this.yellowBoard).toHaveText('Please Select City');
+  }
+
+  async Verify_ReturnJourneySelection() {
+    await this.returnJourney.click();
+    await expect(this.OnwardJourney).not.toBeChecked();
+    await expect(this.quickdates).not.toBeVisible();
+    await expect(this.returnDate).toBeVisible();
+    const destinationOptions = await this.destinationOptions.allTextContents();
+    console.log('List of all destination cities:' + destinationOptions.length);
+    console.log(destinationOptions);
+    
+  }
 }
 
 module.exports = { HomePage };
