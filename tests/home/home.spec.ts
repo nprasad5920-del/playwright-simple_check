@@ -1,19 +1,17 @@
-const { test, expect } = require('../../fixtures/baseFixture');
-const { HomePage } = require('../../pages/HomePage');
+import { test, expect } from '../../fixtures/baseFixture';
+import { HomePage } from '../../pages/HomePage';
 
 test.describe('Home page', () => {
-  /** @type {HomePage} */
-  let homePage;
+  let homePage: HomePage;
 
   test.beforeEach(async ({ page }) => {
     homePage = new HomePage(page);
-
     await page.waitForLoadState('domcontentloaded');
-        });
+  });
 
   test('banner text and images verified', async () => {
     await homePage.verifyChangingBannerSlides();
-        });
+  });
 
   test('flight search widget is displayed', { tag: '@smoke' }, async () => {
     await expect(homePage.header).toBeVisible();
@@ -23,8 +21,7 @@ test.describe('Home page', () => {
     await expect(homePage.paymentIssues).toBeVisible();
     await expect(homePage.paymentNumber).toBeVisible();
     await expect(homePage.loginButton).toContainText('Login');
-    // हवे असल्यास इथे search widget चे locators जोडा (उदा. sourceInput, destinationInput, searchButton)
-        });
+  });
 
   test('header and logo are displayed', async () => {
     await expect(homePage.logo).toBeVisible();
@@ -32,49 +29,26 @@ test.describe('Home page', () => {
 
     await expect(homePage.header).toBeVisible();
     await expect(homePage.header).toHaveScreenshot('home-header.png', { maxDiffPixelRatio: 0.30 });
-        });
+  });
 
-  test('verify default journey selection', async () => { 
+  test('verify default journey selection', async () => {
     await homePage.ifpoupexistCloseIfPresent();
     await homePage.verifyDefaultJourneySelection();
-        });
+  });
 
-  test.describe('Onward Journey CChecks', () => {
-              test('Print list of all SOurce cities and verify count', async () => {
+  test.describe('Onward Journey Checks', () => {
+    test('Print list of all source cities and verify count', async () => {
+      await homePage.getListOfAllSourceCities();
+    });
 
-              await homePage.getListOfAllSourceCities();
-      
-              });
+    test('Verify the arrow keys shows yellow board', async () => {
+      await homePage.Check_ArrowKeys();
+    });
+  });
 
-            test('Verify the arrow keys shows yellow board', async () => {
-             await homePage.Check_ArrowKeys();
-      
-             });
-        });
-   
-
- test.describe('Return Journey Checks', () => {
-          test('Verify Return Journey radio button is not selected by default', async () => {
-            await homePage.Verify_ReturnJourneySelection();
-          
-            });
-
-          
-
-
-
-
-        });
-
-
-
-
-
-
-
-
-
-
-
-
+  test.describe('Return Journey Checks', () => {
+    test('Verify return journey radio button is not selected by default', async () => {
+      await homePage.Verify_ReturnJourneySelection();
+    });
+  });
 });

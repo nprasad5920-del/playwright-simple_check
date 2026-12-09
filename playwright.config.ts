@@ -1,19 +1,18 @@
-// @ts-check
-const { defineConfig, devices } = require('@playwright/test');
-const env = require('./config/env');
+import { defineConfig, devices } from '@playwright/test';
+import { baseUrl, isCI, headless, maximize } from './config/env';
 
 // Local headed run -> real maximized window. Headless/CI -> fixed Full HD viewport.
-const windowSettings = env.maximize
+const windowSettings = maximize
   ? { viewport: null, launchOptions: { args: ['--start-maximized'] } }
   : { viewport: { width: 1920, height: 1080 } };
 
-module.exports = defineConfig({
+export default defineConfig({
   testDir: './tests',
   outputDir: 'test-results',
   fullyParallel: true,
-  forbidOnly: env.isCI,
-  retries: env.isCI ? 2 : 1, // auto retry failed tests
-  workers: env.isCI ? 2 : undefined,
+  forbidOnly: isCI,
+  retries: isCI ? 2 : 1, // auto retry failed tests
+  workers: isCI ? 2 : undefined,
   timeout: 60_000,
   expect: {
     timeout: 10_000,
@@ -25,21 +24,21 @@ module.exports = defineConfig({
     ['junit', { outputFile: 'reports/junit.xml' }],
   ],
   use: {
-    baseURL: env.baseUrl,
-    headless: env.headless,
+    baseURL: baseUrl,
+    headless,
     actionTimeout: 15_000,
     navigationTimeout: 30_000,
     screenshot: 'only-on-failure',
     video: 'retain-on-failure',
     trace: 'on-first-retry',
     launchOptions: {
-    args: ['--disable-http2'],
-  },
+      args: ['--disable-http2'],
+    },
   },
   projects: [
     {
       name: 'chromium',
-      use: env.maximize
+      use: maximize
         ? {
             viewport: null,
             launchOptions: { args: ['--start-maximized'] },

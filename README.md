@@ -1,4 +1,4 @@
-# Playwright + JavaScript Framework
+# Playwright + TypeScript Framework
 
 Simple, AI friendly, CI ready. Page Object Model + fixtures (no BDD).
 
@@ -21,14 +21,14 @@ npm run report           # open HTML report
 ```bash
 npm run gen:page -- Login login
 ```
-Creates `pages/LoginPage.js` and `tests/login/login.spec.js`.
+Creates `pages/LoginPage.ts` and `tests/login/login.spec.ts`.
 
 ## Use codegen with an AI chatbot
 1. `npm run codegen`, click through your flow, copy the code.
 2. Paste into your AI tool (Copilot / Claude / Cursor) with: "Convert this into the framework as per AGENTS.md".
 3. The AI reads `AGENTS.md` and places locators in `pages/` and steps in `tests/`.
 
-## What runs automatically for every test (`fixtures/baseFixture.js`)
+## What runs automatically for every test (`fixtures/baseFixture.ts`)
 - URL opened, window maximized (local headed) or 1920x1080 (CI)
 - Failed test: screenshot attached, video + trace kept, auto retry (2 on CI, 1 local)
 - Browser closed by Playwright

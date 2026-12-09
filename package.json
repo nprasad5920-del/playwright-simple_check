@@ -2,7 +2,7 @@
   "name": "pw-framework",
   "version": "1.0.0",
   "private": true,
-  "description": "Playwright + JavaScript test framework (POM, fixtures, CI ready, AI friendly)",
+  "description": "Playwright + TypeScript test framework (POM, fixtures, CI ready, AI friendly)",
   "scripts": {
     "test": "playwright test",
     "test:headed": "playwright test --headed",
@@ -11,13 +11,17 @@
     "test:debug": "playwright test --debug",
     "codegen": "playwright codegen $BASE_URL",
     "report": "playwright show-report",
-    "gen:page": "node scripts/new-page.js",
+    "gen:page": "tsx scripts/new-page.ts",
     "snapshots:update": "playwright test --update-snapshots",
-    "install:browsers": "playwright install --with-deps chromium"
+    "install:browsers": "playwright install --with-deps chromium",
+    "type-check": "tsc --noEmit"
   },
   "devDependencies": {
     "@playwright/test": "^1.49.0",
+    "@types/node": "^25.0.2",
     "dotenv": "^16.4.5",
-    "pngjs": "^7.0.0"
+    "pngjs": "^7.0.0",
+    "tsx": "^4.21.0",
+    "typescript": "^5.9.3"
   }
 }

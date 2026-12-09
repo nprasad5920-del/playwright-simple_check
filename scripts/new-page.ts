@@ -1,9 +1,7 @@
-#!/usr/bin/env node
+#!/usr/bin/env tsx
 // Usage: npm run gen:page -- Login login
-//        (PageName)        (folder under tests/, lowercase)
-// Creates pages/<PageName>Page.js and tests/<folder>/<folder>.spec.js. Never overwrites.
-const fs = require('fs');
-const path = require('path');
+import fs from 'fs';
+import path from 'path';
 
 const [name, folder] = process.argv.slice(2);
 if (!name || !folder) {
@@ -13,14 +11,14 @@ if (!name || !folder) {
 
 const root = path.join(__dirname, '..');
 const className = `${name}Page`;
-const pageFile = path.join(root, 'pages', `${className}.js`);
-const specFile = path.join(root, 'tests', folder, `${folder}.spec.js`);
+const pageFile = path.join(root, 'pages', `${className}.ts`);
+const specFile = path.join(root, 'tests', folder, `${folder}.spec.ts`);
 
-const pageTemplate = `const { BasePage } = require('./BasePage');
+const pageTemplate = `import type { Page } from '@playwright/test';
+import { BasePage } from './BasePage';
 
-// ALL locators and actions of the ${name} page live here, nowhere else.
-class ${className} extends BasePage {
-  constructor(page) {
+export class ${className} extends BasePage {
+  constructor(page: Page) {
     super(page);
 
     // ---------- Locators ----------
@@ -28,32 +26,29 @@ class ${className} extends BasePage {
   }
 
   // ---------- Actions ----------
-  async open() {
+  async open(): Promise<void> {
     await this.goto('/');
   }
 }
-
-module.exports = { ${className} };
 `;
 
-const specTemplate = `const { test, expect } = require('../../fixtures/baseFixture');
-const { ${className} } = require('../../pages/${className}');
+const specTemplate = `import { test } from '../../fixtures/baseFixture';
+import { ${className} } from '../../pages/${className}';
 
 test.describe('${name} page', () => {
-  /** @type {${className}} */
-  let ${name[0].toLowerCase() + name.slice(1)}Page;
+  let ${name[0].toLowerCase() + name.slice(1)}Page: ${className};
 
   test.beforeEach(async ({ page }) => {
     ${name[0].toLowerCase() + name.slice(1)}Page = new ${className}(page);
   });
 
   test('example test', { tag: '@smoke' }, async () => {
-    // TODO: write steps using ${name[0].toLowerCase() + name.slice(1)}Page methods and locators
+    // TODO: write steps using ${name[0].toLowerCase() + name.slice(1)}Page methods
   });
 });
 `;
 
-function write(file, content) {
+function write(file: string, content: string): void {
   if (fs.existsSync(file)) {
     console.log(`SKIPPED (already exists): ${path.relative(root, file)}`);
     return;

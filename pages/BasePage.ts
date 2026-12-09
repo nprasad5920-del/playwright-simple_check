@@ -1,26 +1,22 @@
+import type { Locator, Page } from '@playwright/test';
+
 // Shared page actions. Every page class extends this. Add generic page helpers HERE only.
-class BasePage {
-  /** @param {import('@playwright/test').Page} page */
-  constructor(page) {
-    this.page = page;
-  }
+export class BasePage {
+  constructor(public readonly page: Page) {}
 
   async goto(path = '/') {
     await this.page.goto(path, { waitUntil: 'domcontentloaded' });
   }
 
-  async getTitle() {
+  async getTitle(): Promise<string> {
     return this.page.title();
   }
 
-  async scrollTo(locator) {
+  async scrollTo(locator: Locator): Promise<void> {
     await locator.scrollIntoViewIfNeeded();
   }
 
-  async getText(locator) {
+  async getText(locator: Locator): Promise<string> {
     return (await locator.innerText()).trim();
   }
-  
 }
-
-module.exports = { BasePage };
